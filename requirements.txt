@@ -1,0 +1,6 @@
+openai
+python-dotenv
+psycopg[binary]
+psycopg_pool
+fastapi
+uvicorn[standard]

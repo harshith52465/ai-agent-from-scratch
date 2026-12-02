@@ -1,0 +1,9 @@
+.venv
+.env
+.git
+.vscode
+__pycache__
+*.pyc
+test_sandbox.py
+pool_demo.py
+venv

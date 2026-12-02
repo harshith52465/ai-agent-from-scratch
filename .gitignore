@@ -1,0 +1,29 @@
+# Python
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Secrets — CRITICAL
+.env
+.env.*
+!.env.example
+
+# Database / local data
+*.db
+*.sqlite3
+data/
+pgdata/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Logs
+*.log
