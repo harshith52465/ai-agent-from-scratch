@@ -6,9 +6,11 @@ Docs:  http://127.0.0.1:8000/docs   (use the Authorize button to enter your API 
 import os
 import socket
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Security
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
 from psycopg_pool import PoolTimeout
@@ -39,11 +41,33 @@ app = FastAPI(title="AI Agent", lifespan=lifespan)
 HOSTNAME = socket.gethostname()
 
 
+# Content-Security-Policy for the chat page: the browser may only load scripts, styles
+# and connections from THIS server, and the page may not be embedded in other sites.
+# (Applied only to the UI, because the /docs page needs scripts from a CDN.)
+UI_CSP = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+
+
 @app.middleware("http")
-async def add_served_by_header(request, call_next):
+async def add_headers(request, call_next):
     response = await call_next(request)
     response.headers["X-Served-By"] = HOSTNAME
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    path = request.url.path
+    if path == "/" or path.startswith("/static/"):
+        response.headers["Content-Security-Policy"] = UI_CSP
     return response
+
+
+# ------------------------------------------------------------------ frontend
+# The chat page is served by the same server as the API. Same origin means the browser
+# needs no CORS configuration. (A frontend on another address would need CORS.)
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 # ---------------------------------------------------------------- security
