@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Agent</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>AI Agent</h1>
+    <div class="actions">
+      <button id="new-chat" type="button">New chat</button>
+      <button id="change-key" type="button">API key</button>
+    </div>
+  </header>
+
+  <!-- Shown on first visit, and whenever the server rejects the key -->
+  <section id="key-panel" class="panel" hidden>
+    <h2>Enter your API key</h2>
+    <p>Create one on the server with <code>python keys.py create NAME</code>.
+       It is kept only in this browser tab and is sent only to this server.</p>
+    <form id="key-form" autocomplete="off">
+      <input id="key-input" type="password" placeholder="agk_..." aria-label="API key" required>
+      <button type="submit">Save</button>
+    </form>
+  </section>
+
+  <main id="messages" class="messages" aria-live="polite"></main>
+
+  <form id="composer" class="composer">
+    <textarea id="input" rows="1" maxlength="4000" placeholder="Ask anything. Enter to send, Shift+Enter for a new line." aria-label="Message"></textarea>
+    <button id="send" type="submit">Send</button>
+  </form>
+</body>
+</html>
